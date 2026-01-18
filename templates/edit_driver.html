@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="card" style="max-width: 600px; margin: 20px auto;">
+    <h3>编辑司机信息: {{ driver[1] }}</h3>
+    
+    <form method="post">
+        <input type="hidden" name="driver_id" value="{{ driver[0] }}">
+        
+        <div style="margin-bottom: 15px;">
+            <label style="display: block; margin-bottom: 5px;">姓名</label>
+            <input type="text" name="name" value="{{ driver[1] }}" required style="width: 100%; padding: 8px;">
+        </div>
+
+        <div style="margin-bottom: 15px;">
+            <label style="display: block; margin-bottom: 5px;">电话</label>
+            <input type="text" name="phone" value="{{ driver[3] }}" required style="width: 100%; padding: 8px;">
+        </div>
+
+        {% if session.role == 'manager' %}
+        <div style="margin-bottom: 15px;">
+            <label style="display: block; margin-bottom: 5px;">驾照等级 (仅主管可改)</label>
+            <select name="license_level" style="width: 100%; padding: 8px;">
+                <option value="A1" {% if driver[2] == 'A1' %}selected{% endif %}>A1</option>
+                <option value="A2" {% if driver[2] == 'A2' %}selected{% endif %}>A2</option>
+                <option value="B1" {% if driver[2] == 'B1' %}selected{% endif %}>B1</option>
+                <option value="B2" {% if driver[2] == 'B2' %}selected{% endif %}>B2</option>
+                <option value="C1" {% if driver[2] == 'C1' %}selected{% endif %}>C1</option>
+            </select>
+        </div>
+        {% else %}
+        <div style="margin-bottom: 15px;">
+            <label style="display: block; margin-bottom: 5px;">驾照等级</label>
+            <input type="text" value="{{ driver[2] }}" disabled style="width: 100%; padding: 8px; background: #eee;">
+            <input type="hidden" name="license_level" value="{{ driver[2] }}">
+            <small style="color: #666;">如需修改驾照等级，请联系主管。</small>
+        </div>
+        {% endif %}
+
+        <div style="margin-top: 20px;">
+            <button type="submit" style="background-color: #007bff; color: white; padding: 10px 20px; border: none; cursor: pointer;">保存修改</button>
+            <a href="{{ url_for('index') }}" style="margin-left: 10px; color: #666;">取消</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

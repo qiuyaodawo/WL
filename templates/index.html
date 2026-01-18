@@ -1,0 +1,138 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="card">
+    <h3>
+    {% if session.role == 'manager' %}
+        {{ stats.fleet_name if stats and stats.fleet_name else '我的车队' }} - 概况
+    {% elif session.role == 'driver' %}
+        我的工作看板
+    {% else %}
+        系统看板
+    {% endif %}
+    </h3>
+
+    {% if stats and stats.error %}
+        <div class="flash error">{{ stats.error }}</div>
+    {% endif %}
+
+    {% if not stats %}
+        <p>暂无数据可显示或无权限。</p>
+    {% else %}
+
+        {% if session.role == 'driver' %}
+            <div style="margin-top: 20px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                    <h4 style="margin: 0;">最近完成的运单</h4>
+                    <a href="{{ url_for('edit_driver', driver_id=session.link_id) }}" class="button" style="text-decoration: none; background: #007bff; padding: 5px 10px; color: white; border-radius: 4px; font-size: 0.9em;">修改个人信息</a>
+                </div>
+                {% if stats.recent_completed %}
+                <table style="width: 100%; border-collapse: collapse; margin-top: 10px;">
+                    <thead>
+                        <tr style="background: #f8f9fa;">
+                            <th style="padding: 10px; border-bottom: 2px solid #ddd;">运单号</th>
+                            <th style="padding: 10px; border-bottom: 2px solid #ddd;">目的地</th>
+                            <th style="padding: 10px; border-bottom: 2px solid #ddd;">完成时间</th>
+                            <th style="padding: 10px; border-bottom: 2px solid #ddd;">状态</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in stats.recent_completed %}
+                        <tr style="border-bottom: 1px solid #eee;">
+                            <td style="padding: 8px;">{{ order[0] }}</td>
+                            <td style="padding: 8px;">{{ order[1] }}</td>
+                            <td style="padding: 8px;">{{ order[3].strftime('%Y-%m-%d %H:%M') if order[3] else '-' }}</td>
+                            <td style="padding: 8px;"><span class="badge success">{{ order[2] }}</span></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                    <p style="color: #666; font-style: italic;">暂无最近完成的运单记录。</p>
+                {% endif %}
+            </div>
+
+        {% elif session.role == 'manager' %}
+            <div style="text-align: right; margin-bottom: 10px;">
+                 <a href="{{ url_for('view_logs') }}" style="background: #6c757d; color: white; padding: 5px 10px; text-decoration: none; border-radius: 4px; font-size: 0.9em;">查看系统操作日志</a>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 30px;">
+                <!-- 司机列表 -->
+                <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; border: 1px solid #ddd;">
+                    <h4 style="margin-top: 0; border-bottom: 1px solid #ccc; padding-bottom: 10px;">车队司机 ({{ stats.drivers|length }})</h4>
+                    <ul style="padding-left: 20px; margin: 0; max-height: 200px; overflow-y: auto;">
+                        {% for dr in stats.drivers %}
+                        <li style="margin-bottom: 5px; display: flex; justify-content: space-between;">
+                            <span><b>{{ dr[1] }}</b> <small>({{ dr[0] }})</small></span>
+                            <a href="{{ url_for('edit_driver', driver_id=dr[0]) }}" style="font-size: 0.8em; color: #007bff;">[编辑]</a>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                <!-- 车辆列表 -->
+                <div style="background: #fdfdfe; padding: 15px; border-radius: 8px; border: 1px solid #ddd;">
+                    <h4 style="margin-top: 0; border-bottom: 1px solid #ccc; padding-bottom: 10px;">车队车辆 ({{ stats.vehicles|length }})</h4>
+                    <table style="width: 100%; font-size: 0.9em;">
+                        {% for v in stats.vehicles %}
+                        <tr>
+                            <td style="padding: 3px;">{{ v[0] }}</td>
+                            <td style="padding: 3px;">
+                                <span class="badge {% if v[1]=='空闲' %}success{% else %}info{% endif %}">{{ v[1] }}</span>
+                            </td>
+                            <td style="padding: 3px; color: #666;">{{ v[2] }}T</td>
+                            <td style="padding: 3px; text-align: right;">
+                                <a href="{{ url_for('edit_vehicle', plate_number=v[0]) }}" style="color: #007bff;">[状态]</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </table>
+                </div>
+            </div>
+
+            <!-- 运单列表 -->
+            <div>
+                <h4>车队关联运单列表</h4>
+                {% if stats.orders %}
+                <table style="width: 100%; border-collapse: collapse;">
+                    <thead>
+                        <tr style="background: #eee;">
+                            <th style="padding: 8px;">运单号</th>
+                            <th style="padding: 8px;">目的地</th>
+                            <th style="padding: 8px;">司机ID</th>
+                            <th style="padding: 8px;">车辆</th>
+                            <th style="padding: 8px;">状态</th>
+                            <th style="padding: 8px;">操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for o in stats.orders %}
+                        <tr style="border-bottom: 1px solid #eee;">
+                            <td style="padding: 8px;">{{ o[0] }}</td>
+                            <td style="padding: 8px;">{{ o[1] }}</td>
+                            <td style="padding: 8px;">{{ o[3] }}</td>
+                            <td style="padding: 8px;">{{ o[4] }}</td>
+                            <td style="padding: 8px;">
+                                <span class="badge {% if o[2]=='已完成' %}success{% elif o[2]=='待分配' %}error{% else %}info{% endif %}">
+                                    {{ o[2] }}
+                                </span>
+                            </td>
+                            <td style="padding: 8px;">
+                                <a href="{{ url_for('edit_order', order_id=o[0]) }}" style="font-size: 0.9em;">修改状态</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                    <p>暂无运单记录。</p>
+                {% endif %}
+            </div>
+
+        {% else %}
+           <p>普通视图...</p>
+        {% endif %}
+    {% endif %}
+</div>
+{% endblock %}

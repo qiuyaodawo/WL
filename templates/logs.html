@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="card">
+    <h3>系统操作日志 (System Logs)</h3>
+    <p><a href="{{ url_for('index') }}">&larr; 返回首页</a></p>
+
+    <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse; font-size: 0.9em;">
+            <thead>
+                <tr style="background: #eee; text-align: left;">
+                    <th style="padding: 10px; border-bottom: 2px solid #ddd;">ID</th>
+                    <th style="padding: 10px; border-bottom: 2px solid #ddd;">表名</th>
+                    <th style="padding: 10px; border-bottom: 2px solid #ddd;">操作类型</th>
+                    <th style="padding: 10px; border-bottom: 2px solid #ddd;">记录ID</th>
+                    <th style="padding: 10px; border-bottom: 2px solid #ddd;">旧值 (Old Value)</th>
+                    <th style="padding: 10px; border-bottom: 2px solid #ddd;">操作时间</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in logs %}
+                <tr style="border-bottom: 1px solid #eee;">
+                    {# 实际数据库Schema: log_id(0), table_name(1), operation_type(2), record_id(3), old_value(4), operate_time(5) #}
+                    <td style="padding: 8px;">{{ log[0] }}</td>
+                    <td style="padding: 8px;">{{ log[1] }}</td>
+                    <td style="padding: 8px;">{{ log[2] }}</td>
+                    <td style="padding: 8px;">{{ log[3] }}</td>
+                    <td style="padding: 8px; color: #666; font-family: monospace;">{{ log[4] }}</td>
+                    <td style="padding: 8px;">{{ log[5].strftime('%Y-%m-%d %H:%M:%S') if log[5] else '' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% if not logs %}
+            <p style="text-align: center; color: #999; margin: 20px;">暂无日志记录</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

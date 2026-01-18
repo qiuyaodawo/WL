@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="card">
+    <h3>运输异常上报</h3>
+    <p style="color: #666; font-size: 14px;">请详细录入发生的异常情况，系统将自动记录当前时间。</p>
+    
+    <form method="post">
+        <label>异常类型:</label>
+        <select name="type" style="width: 200px;" required>
+            <option value="货物破损">货物破损</option>
+            <option value="车辆故障">车辆故障</option>
+            <option value="严重延延误">严重延误</option>
+            <option value="超速报警">超速报警</option>
+            <option value="其他">其他</option>
+        </select>
+        
+        <br>
+        <label>关联资源:</label>
+        
+        <select name="driver_id" required>
+            <option value="">-- 选择责任司机 --</option>
+            {% for d in drivers %}
+            <option value="{{ d[0] }}">{{ d[1] }} ({{ d[0] }})</option>
+            {% endfor %}
+        </select>
+
+        <select name="vehicle_id" required>
+            <option value="">-- 选择关联车辆 --</option>
+            {% for v in vehicles %}
+            <option value="{{ v[0] }}">{{ v[0] }}</option>
+            {% endfor %}
+        </select>
+        
+        <br>
+        <label>罚款金额:</label>
+        <input type="number" step="0.01" name="fine" placeholder="预计罚款金额 (元)" value="0">
+        
+        <div style="margin-top: 20px;">
+            <button type="submit" style="background-color: #333; color: #fff; border: none; padding: 10px 20px;">
+                提交异常记录
+            </button>
+        </div>
+    </form>
+</div>
+
+{% endblock %}

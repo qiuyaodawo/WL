@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="card" style="max-width: 600px; margin: 20px auto;">
+    <h3>编辑运单状态: {{ order[0] }}</h3>
+    <p>目的地: {{ order[1] }} | 当前状态: {{ order[2] }}</p>
+
+    <form method="post">
+        <input type="hidden" name="order_id" value="{{ order[0] }}">
+        
+        <div style="margin-bottom: 15px;">
+            <label style="display: block; margin-bottom: 5px;">更新状态</label>
+            <select name="status" style="width: 100%; padding: 8px;">
+                <option value="待分配" {% if order[2] == '待分配' %}selected{% endif %}>待分配</option>
+                <option value="运输中" {% if order[2] == '运输中' %}selected{% endif %}>运输中</option>
+                <option value="已完成" {% if order[2] == '已完成' %}selected{% endif %}>已完成</option>
+                <option value="异常" {% if order[2] == '异常' %}selected{% endif %}>异常</option>
+            </select>
+        </div>
+        
+        {% if order[2] != '已完成' %}
+        <div style="margin-bottom: 15px;">
+            <label>
+               <input type="checkbox" name="mark_finished" value="yes"> 同时标记为已完成 (记录完成时间)
+            </label>
+        </div>
+        {% endif %}
+
+        <div style="margin-top: 20px;">
+            <button type="submit" style="background-color: #28a745; color: white; padding: 10px 20px; border: none; cursor: pointer;">更新状态</button>
+            <a href="{{ url_for('index') }}" style="margin-left: 10px; color: #666;">取消</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

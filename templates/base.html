@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <title>智慧物流管理系统</title>
+
+    <link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico') }}">
+
+
+    <style>
+        /* 复刻 Grey Li's Watchlist 风格 */
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f8f9fa; /* 浅灰背景 */
+            color: #333;
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        /* 顶部导航类似图片的黑色条 */
+        .navbar {
+            background-color: #333;
+            color: #fff;
+            padding: 10px 20px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+        }
+        .navbar a {
+            color: #ddd;
+            text-decoration: none;
+            margin-right: 20px;
+            font-size: 14px;
+        }
+        .navbar a:hover { color: #fff; }
+        .logo {
+            font-weight: bold;
+            font-size: 18px;
+            margin-right: auto; /* 推到左边 */
+        }
+        
+        /* 卡片式内容区 */
+        .card {
+            background: #fff;
+            padding: 20px;
+            border-radius: 5px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        
+        /* 表单样式 */
+        input, select {
+            padding: 5px 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            margin-right: 5px;
+            margin-bottom: 10px;
+        }
+        button {
+            background-color: #fff;
+            border: 1px solid #ccc;
+            padding: 5px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            color: #333;
+        }
+        button:hover { background-color: #eee; }
+        
+        /* 列表项样式 */
+        .list-item {
+            border-bottom: 1px solid #eee;
+            padding: 10px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .list-item:last-child { border-bottom: none; }
+        
+        /* 徽章 (类似图片里的 IMDb 黄标) */
+        .badge {
+            background-color: #f5c518; /* IMDb 黄 */
+            color: #000;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-weight: bold;
+            font-size: 12px;
+            margin-left: 10px;
+        }
+        .badge.error { background-color: #dc3545; color: white; }
+        .badge.success { background-color: #28a745; color: white; }
+        .badge.info { background-color: #17a2b8; color: white; }
+
+        /* 消息提示 */
+        .flash { padding: 10px; margin-bottom: 15px; border-radius: 4px; }
+        .flash.success { background-color: #d4edda; color: #155724; }
+        .flash.error { background-color: #f8d7da; color: #721c24; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="navbar">
+            <span class="logo">智慧物流系统</span>
+            <a href="{{ url_for('index') }}">首页</a>
+            
+            {% if session.user %}
+                {% if session.role == 'manager' %}
+                <a href="{{ url_for('add_basic') }}">录入资源</a>
+                <a href="{{ url_for('assign_order') }}">分配运单</a>
+                <a href="{{ url_for('add_exception') }}">上报异常</a>
+                {% endif %}
+                
+                <a href="{{ url_for('query') }}">报表查询</a>
+                
+                <span style="margin-left:auto; font-size: 0.9em; color: #ddd;">
+                    {{ session.user }} ({{ session.role }})
+                    <a href="{{ url_for('logout') }}" style="display:inline; color: #fff;">[退出]</a>
+                </span>
+            {% else %}
+                <span style="margin-left:auto;">
+                    <a href="{{ url_for('login') }}">登录</a>
+                </span>
+            {% endif %}
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash {{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+        
+        <div style="text-align: center; color: #999; margin-top: 40px; font-size: 12px;">
+            Powered by Flask & SQL Server | 23336236王子然&23336187莫凡
+        </div>
+    </div>
+</body>
+</html>

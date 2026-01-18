@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="card" style="max-width: 600px; margin: 20px auto;">
+    <h3>编辑车辆状态: {{ vehicle[0] }}</h3>
+    <p>最大载重: {{ vehicle[2] }} | 最大体积: {{ vehicle[3] }}</p>
+
+    <form method="post">
+        <input type="hidden" name="plate_number" value="{{ vehicle[0] }}">
+        
+        <div style="margin-bottom: 15px;">
+            <label style="display: block; margin-bottom: 5px;">车辆状态</label>
+            <select name="status" style="width: 100%; padding: 8px;">
+                <option value="空闲" {% if vehicle[1] == '空闲' %}selected{% endif %}>空闲</option>
+                <option value="运输中" {% if vehicle[1] == '运输中' %}selected{% endif %}>运输中</option>
+                <option value="维修中" {% if vehicle[1] == '维修中' %}selected{% endif %}>维修中</option>
+                <option value="报废" {% if vehicle[1] == '报废' %}selected{% endif %}>报废</option>
+            </select>
+        </div>
+
+        <div style="margin-top: 20px;">
+            <button type="submit" style="background-color: #ff9800; color: white; padding: 10px 20px; border: none; cursor: pointer;">更新状态</button>
+            <a href="{{ url_for('index') }}" style="margin-left: 10px; color: #666;">取消</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

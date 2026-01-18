@@ -1,0 +1,158 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="card">
+    <h3>数据查询中心</h3>
+    
+    <!-- 1. 车队资源监控 (仅主管) -->
+    {% if session.role == 'manager' %}
+    <form method="post" style="margin-bottom: 20px; border-bottom: 1px dashed #eee; padding-bottom: 15px;">
+        <input type="hidden" name="query_type" value="fleet_resource">
+        <label><b>车队资源监控</b>: </label>
+        
+        <select name="center_id" required>
+            <option value="">-- 选择配送中心 --</option>
+            {% for c in centers %}
+            <option value="{{ c[0] }}">{{ c[1] }}</option>
+            {% endfor %}
+        </select>
+
+        <button type="submit">查询 View</button>
+    </form>
+    {% endif %}
+
+    <!-- 2. 司机绩效追踪 (司机和主管) -->
+    <form method="post" style="margin-bottom: 20px; border-bottom: 1px dashed #eee; padding-bottom: 15px;">
+        <input type="hidden" name="query_type" value="driver_perf">
+        <label><b>司机绩效追踪</b>: </label>
+        
+        {% if session.role == 'manager' %}
+            <!-- 主管可以选择任意司机 -->
+            <select name="driver_id" required style="width: 200px;">
+                <option value="">-- 选择司机 --</option>
+                {% for d in drivers %}
+                <option value="{{ d[0] }}">{{ d[1] }} ({{ d[0] }})</option>
+                {% endfor %}
+            </select>
+        {% else %}
+            <!-- 司机只能查自己，这里显示为不可更改，或者直接用 hidden 传值 -->
+            <!-- 为了展示效果，显示出来但 disable -->
+            <select disabled style="width: 200px; background: #eee;">
+                {% for d in drivers %}
+                    {% if d[0] == session.link_id %}
+                    <option value="{{ d[0] }}" selected>{{ d[1] }} ({{ d[0] }})</option>
+                    {% endif %}
+                {% endfor %}
+            </select>
+            <!-- 实际提交的值 -->
+            <input type="hidden" name="driver_id" value="{{ session.link_id }}">
+        {% endif %}
+
+        <input type="date" name="start_date" required> - 
+        <input type="date" name="end_date" required>
+        <button type="submit">追踪 Track</button>
+    </form>
+
+    <!-- 3. 车队月度报表 (仅主管) -->
+    {% if session.role == 'manager' %}
+    <form method="post">
+        <input type="hidden" name="query_type" value="fleet_stats">
+        <label><b>车队月度报表</b>: </label>
+        
+        <select name="fleet_id" required style="width: 200px;">
+            <option value="">-- 选择车队 --</option>
+            {% for f in fleets %}
+            <option value="{{ f[0] }}">{{ f[1] }}</option>
+            {% endfor %}
+        </select>
+
+        <input type="date" name="month_str" required>
+        <button type="submit">生成 Report</button>
+    </form>
+    {% endif %}
+</div>
+
+{% if query_type %}
+<div class="card">
+    <h4 style="border-bottom: 2px solid #eee; padding-bottom: 10px; margin-bottom: 15px;">
+        {% if query_type == 'fleet_resource' %}车队资源监控结果
+        {% elif query_type == 'driver_perf' %}司机绩效追踪结果
+        {% elif query_type == 'fleet_stats' %}车队月度报表结果
+        {% endif %}
+    </h4>
+
+    {% if query_info %}
+    <div style="background-color: #f8f9fa; padding: 10px 15px; border-radius: 5px; margin-bottom: 20px; font-size: 0.95em; color:#555;">
+        {% if query_type == 'fleet_resource' %}
+            <strong>当前查询中心:</strong> {{ query_info.name }} (ID: {{ query_info.id }})
+        {% elif query_type == 'driver_perf' %}
+            <strong>当前查询司机:</strong> {{ query_info.name }} (工号: {{ query_info.id }})
+            <span style="margin-left: 20px;"><strong>时间范围:</strong> {{ query_info.start }} 至 {{ query_info.end }}</span>
+        {% elif query_type == 'fleet_stats' %}
+            <strong>当前查询车队:</strong> {{ query_info.name }} (ID: {{ query_info.id }})
+            <span style="margin-left: 20px;"><strong>统计月份:</strong> {{ query_info.month }}</span>
+        {% endif %}
+    </div>
+    {% endif %}
+    
+    {% if query_type == 'driver_perf' %}
+        <div style="padding: 10px; background: #e9ecef; border-radius: 4px; margin-bottom: 10px;">
+            <b>该时段总运单数: </b> <span style="font-size: 1.2em; color: #28a745;">{{ summary }}</span> 单
+        </div>
+        <h5>异常记录明细:</h5>
+        {% for row in results %}
+            <div class="list-item">
+                <!-- row[5]是关联车辆, row[4]是状态 -->
+                <div style="flex-grow: 1;">
+                    <span style="font-weight: bold; margin-right: 10px;">{{ row[2] }}</span>
+                    <span style="color: #666; font-size: 0.9em;">
+                        {{ row[1].strftime('%Y-%m-%d') }} | 罚款: {{ row[3] }}
+                    </span>
+                    <div style="font-size: 0.8em; color: #888; margin-top: 4px;">
+                        关联车辆: {{ row[5] }}
+                    </div>
+                </div>
+                
+                {% if row[4] == '已处理' %}
+                    <span class="badge success">{{ row[4] }}</span>
+                {% else %}
+                    <span class="badge error">{{ row[4] }}</span>
+                {% endif %}
+            </div>
+        {% else %}
+            <p style="color: #999;">该司机在此期间无异常记录。</p>
+        {% endfor %}
+    
+    {% elif query_type == 'fleet_resource' %}
+        {% for row in results %}
+            <div class="list-item">
+                <span>{{ row[0] }} ({{ row[3] }}) - 载重: {{ row[2] }}吨</span>
+                {% if row[1] == '空闲' %}
+                    <span class="badge success">{{ row[1] }}</span>
+                {% elif row[1] == '异常' %}
+                    <span class="badge error">{{ row[1] }}</span>
+                {% else %}
+                    <span class="badge info">{{ row[1] }}</span>
+                {% endif %}
+            </div>
+        {% endfor %}
+
+    {% elif query_type == 'fleet_stats' %}
+        {% if results %}
+            {% set row = results[0] %}
+            <table style="width: 100%; border-collapse: collapse;">
+                <tr><td>车队:</td><td>{{ row[1] }}</td></tr>
+                <tr><td>统计月份:</td><td>{{ row[2] }}</td></tr>
+                <tr><td>总运单:</td><td><b>{{ row[3] }}</b></td></tr>
+                <tr><td>异常总数:</td><td><b style="color: red">{{ row[4] }}</b></td></tr>
+                <tr><td>罚款总额:</td><td>{{ row[5] }} 元</td></tr>
+            </table>
+        {% else %}
+            <p>无数据。</p>
+        {% endif %}
+
+    {% endif %}
+</div>
+{% endif %}
+
+{% endblock %}
